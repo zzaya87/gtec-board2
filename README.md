@@ -1,0 +1,102 @@
+# 디자인공학과 게시판 (로컬)
+
+Next.js + 로컬 SQLite 데이터베이스로 만든 게시판입니다. 회원가입·로그인, 글 목록/보기/쓰기/수정/삭제(CRUD), 리치 텍스트 편집기를 갖추고 있고, 화면은 GTEC 디자인 시스템과 shadcn/ui 구조를 따릅니다.
+
+## 실행 방법 (Windows)
+
+필요한 것: **Node.js 20 이상** (https://nodejs.org 에서 LTS 설치)
+
+이 폴더에서 터미널(PowerShell 또는 VS Code 터미널)을 열고 차례로 실행합니다.
+
+```bash
+npm install      # 1. 패키지 설치 (처음 한 번)
+npm run setup    # 2. .env 생성 + 데이터베이스 만들기 + 예시 글 넣기 (처음 한 번)
+npm run dev      # 3. 개발 서버 실행
+```
+
+브라우저에서 http://localhost:3001 을 엽니다.
+
+- 예시 계정: 아이디 `gtecadmin` / 비밀번호 `gtec1234`
+- 직접 회원가입해서 써도 됩니다.
+
+## 쓸 수 있는 명령
+
+| 명령 | 하는 일 |
+|---|---|
+| `npm run dev` | 개발 서버 실행, 포트 3001 (코드 고치면 바로 반영). 포트를 바꾸려면 package.json 의 `-p 3001` 숫자를 고칩니다 |
+| `npm run db:studio` | 브라우저에서 DB 내용을 표로 보기 (https://local.drizzle.studio) |
+| `npm run db:push` | `src/db/schema.ts` 를 바꾼 뒤 DB 구조에 반영 |
+| `npm run db:seed` | 예시 계정과 글 넣기 |
+| `npm run build` → `npm start` | 배포용으로 빌드해서 실행 |
+
+**DB 초기화**: 서버를 끄고 `local.db` 파일을 지운 뒤 `npm run db:push` 와 `npm run db:seed` 를 실행합니다.
+
+## 기술 구성
+
+| 영역 | 사용한 것 |
+|---|---|
+| 프레임워크 | Next.js 16 (App Router, Server Actions), React 19, TypeScript |
+| 데이터베이스 | SQLite 파일 `local.db` (libSQL 드라이버) + Drizzle ORM |
+| 비밀번호 | bcryptjs 단방향 해시 (cost 10). 평문은 저장하지 않음 |
+| 로그인 유지 | 서명된 JWT(jose, HS256)를 httpOnly 쿠키에 7일 보관 |
+| 입력 검증 | zod (화면과 서버 양쪽) |
+| 에디터 | Tiptap 3 |
+| 본문 보안 | sanitize-html 로 저장 전에 HTML 정제 (XSS 차단) |
+| UI | Tailwind CSS 4 + shadcn/ui 방식 컴포넌트 (`src/components/ui`) + GTEC 토큰 |
+
+## 기능
+
+**회원가입** (`/signup`)
+- 아이디: 영문 소문자로 시작하는 영문 소문자·숫자 4~20자, [중복확인] 버튼으로 DB 중복 검사
+- 비밀번호: 8~64자, 영문과 숫자 포함. 규칙 충족 여부가 실시간으로 표시됨
+- 비밀번호 확인 칸이 일치해야 함
+- 위 조건을 모두 통과해야 [가입하기] 버튼이 켜지고, 서버에서도 같은 규칙으로 다시 검사
+- 가입하면 바로 로그인됨
+
+**로그인** (`/login`): 아이디나 비밀번호가 틀리면 어느 쪽이 틀렸는지 알려 주지 않음 (보안)
+
+**게시판**
+- 목록 `/posts`: 10개씩 페이지 나눔, 제목 검색
+- 보기 `/posts/[id]`: 조회수 증가
+- 쓰기 `/posts/new`: 로그인한 사람만
+- 수정 `/posts/[id]/edit`, 삭제: 작성자 본인만 (서버에서도 확인)
+
+**에디터 툴바**: 본문/제목2/제목3, 굵게·기울임·밑줄·취소선, 글자색·형광펜, 정렬, 글머리·번호 목록, 인용, 코드 블록, 구분선, 링크, 이미지(주소), 표(행·열 추가/삭제), 실행 취소/다시 실행
+
+## 폴더 구조
+
+```
+src/
+  app/
+    actions/auth.ts      회원가입·중복확인·로그인·로그아웃 (서버)
+    actions/posts.ts     글 등록·수정·삭제 (서버, 권한 검사)
+    posts/               목록, 상세, 글쓰기, 수정 페이지
+    signup/  login/      회원가입, 로그인 페이지
+    globals.css          GTEC 토큰 → shadcn 테마 변수, 본문 스타일
+  components/
+    ui/                  Button, Input, Label, AlertDialog (shadcn 방식)
+    editor/              Tiptap 리치 텍스트 에디터
+    auth/  board/        회원가입·로그인 폼, 글쓰기 폼, 페이지네이션, 삭제 버튼
+    layout/              헤더, 푸터, 페이지 제목
+  db/schema.ts           users, posts 테이블 정의
+  lib/
+    session.ts           세션 쿠키 발급·확인
+    auth.ts              현재 사용자 조회
+    validation.ts        아이디·비밀번호·글 검증 규칙
+    sanitize.ts          본문 HTML 정제
+scripts/
+  setup.mjs              .env 생성 (세션 비밀 키 자동 생성)
+  seed.ts                예시 데이터
+```
+
+## 디자인 (GTEC)
+
+- 모서리 0, 그림자 없음, 활성 표시는 녹색 밑줄 (메뉴 3px, 페이지네이션 2px)
+- 브랜드 그린 `#69b848` 은 선·면에, 작은 글자는 `ink(#222)` 계열 (대비 기준)
+- 글꼴 Roboto + Noto Sans KR (Google Fonts, 인터넷 연결 시 적용)
+- shadcn/ui 컴포넌트를 더 추가하고 싶으면 `npx shadcn@latest add dialog` 처럼 추가하면 같은 테마가 적용됩니다.
+
+## 참고
+
+- `.env` 의 `SESSION_SECRET` 을 바꾸면 모든 사용자가 로그아웃됩니다.
+- `.env` 와 `local.db` 는 개인 데이터라 깃(git)에 올리지 않도록 `.gitignore` 에 들어 있습니다.

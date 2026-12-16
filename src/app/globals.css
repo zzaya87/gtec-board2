@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * GTEC 디자인 시스템 토큰 → shadcn/ui 테마 변수
+ * 원칙: 직각(radius 0), 그림자 없음, 활성 표시는 밑줄, 작은 글자는 ink 계열.
+ */
+:root {
+  /* GTEC 원본 토큰 */
+  --gt-brand-green: #69b848;
+  --gt-brand-green-dark: #419639;
+  --gt-brand-green-vivid: #3da511;
+  --gt-accent-orange: #ff8315;
+  --gt-accent-blue: #009fdb;
+  --gt-accent-navy: #004794;
+  --gt-signal-red: #fd5151;
+  --gt-ink: #222222;
+  --gt-ink-title: #231f20;
+  --gt-ink-2: #555555;
+  --gt-ink-3: #666666;
+  --gt-gray-400: #989898;
+  --gt-line: #dddfe5;
+  --gt-line-2: #d9d9d9;
+  --gt-line-3: #eeeeee;
+  --gt-surface: #ffffff;
+  --gt-surface-alt: #f9f9f9;
+  --gt-surface-cool: #f5f7f9;
+  --gt-footer: #4c4d4f;
+  --gt-footer-deep: #414244;
+  --gt-footer-text: #c0c0c0;
+  --gt-overlay: rgba(0, 0, 0, 0.75);
+
+  /* shadcn/ui 의미 변수 */
+  --radius: 0px;
+  --background: var(--gt-surface);
+  --foreground: var(--gt-ink);
+  --card: var(--gt-surface);
+  --card-foreground: var(--gt-ink);
+  --popover: var(--gt-surface);
+  --popover-foreground: var(--gt-ink);
+  --primary: var(--gt-ink);
+  --primary-foreground: #ffffff;
+  --secondary: var(--gt-surface-cool);
+  --secondary-foreground: var(--gt-ink);
+  --muted: var(--gt-surface-alt);
+  --muted-foreground: var(--gt-ink-3);
+  --accent: var(--gt-surface-cool);
+  --accent-foreground: var(--gt-ink);
+  --destructive: #d92d2d;
+  --border: var(--gt-line);
+  --input: var(--gt-line-2);
+  --ring: var(--gt-brand-green);
+  --brand: var(--gt-brand-green);
+  --brand-dark: var(--gt-brand-green-dark);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-ink: var(--gt-ink);
+  --color-ink-title: var(--gt-ink-title);
+  --color-ink-2: var(--gt-ink-2);
+  --color-ink-3: var(--gt-ink-3);
+  --color-line: var(--gt-line);
+  --color-line-2: var(--gt-line-2);
+  --color-line-3: var(--gt-line-3);
+  --color-surface-alt: var(--gt-surface-alt);
+  --color-surface-cool: var(--gt-surface-cool);
+  --color-footer: var(--gt-footer);
+  --color-footer-deep: var(--gt-footer-deep);
+  --color-footer-text: var(--gt-footer-text);
+  --color-accent-orange: var(--gt-accent-orange);
+  --color-accent-navy: var(--gt-accent-navy);
+  --color-overlay: var(--gt-overlay);
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+
+  --font-sans: Roboto, "Noto Sans KR", Gulim, Dotum, sans-serif;
+
+  /* GTEC 글자 위계 */
+  --text-page-title: 28px;
+  --text-page-title--line-height: 1.3;
+  --text-sub-title: 22px;
+  --text-sub-title--line-height: 1.2;
+  --text-menu: 17px;
+  --text-menu--line-height: 22px;
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+  --text-body-sm: 15px;
+  --text-body-sm--line-height: 1.6;
+  --text-caption: 13px;
+  --text-caption--line-height: 1.5;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground text-body;
+    letter-spacing: -0.3px;
+    word-break: keep-all;
+  }
+}
+
+/* ───── 리치 텍스트 본문 (에디터와 상세 보기 공통) ───── */
+.rich-content {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--gt-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rich-content > * + * { margin-top: 0.75em; }
+.rich-content h2 { font-size: 22px; font-weight: 700; letter-spacing: -1px; line-height: 1.3; margin-top: 1.4em; }
+.rich-content h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.3; margin-top: 1.2em; }
+.rich-content > h2:first-child, .rich-content > h3:first-child { margin-top: 0; }
+.rich-content ul { list-style: disc; padding-left: 1.5em; }
+.rich-content ol { list-style: decimal; padding-left: 1.5em; }
+.rich-content li > p { margin: 0; }
+.rich-content li + li { margin-top: 0.25em; }
+.rich-content blockquote { border-left: 3px solid var(--gt-brand-green); background: var(--gt-surface-alt); padding: 12px 18px; color: var(--gt-ink-2); }
+.rich-content a { color: var(--gt-accent-navy); text-decoration: underline; text-underline-offset: 3px; }
+.rich-content code { background: var(--gt-surface-cool); padding: 0.1em 0.35em; font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; }
+.rich-content pre { background: #1f2124; color: #f1f1f1; padding: 16px 18px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+.rich-content pre code { background: none; padding: 0; color: inherit; }
+.rich-content hr { border: 0; border-top: 1px solid var(--gt-line-2); margin: 1.5em 0; }
+.rich-content img { max-width: 100%; height: auto; }
+.rich-content mark { background: #fff3a3; color: inherit; padding: 0 0.1em; }
+.rich-content table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--gt-ink); table-layout: fixed; }
+.rich-content th, .rich-content td { border: 1px solid var(--gt-line); padding: 8px 10px; vertical-align: top; text-align: left; }
+.rich-content th { background: var(--gt-surface-alt); font-weight: 500; }
+.rich-content th > p, .rich-content td > p { margin: 0; }
+.rich-content th > p:empty::before, .rich-content td > p:empty::before { content: "\00a0"; }
+
+/* 에디터 전용 */
+.tiptap { outline: none; min-height: 360px; }
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--gt-gray-400);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.tiptap .selectedCell { background: rgba(105, 184, 72, 0.12); }
+.tiptap img.ProseMirror-selectednode { outline: 2px solid var(--gt-brand-green); }
+.tiptap .column-resize-handle { position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: var(--gt-brand-green); pointer-events: none; }
+.tiptap .tableWrapper { overflow-x: auto; }
+.tiptap td, .tiptap th { position: relative; }
