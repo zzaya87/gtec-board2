@@ -46,3 +46,6 @@ local.db
 local.db-journal
 local.db-wal
 local.db-shm
+
+# Vercel 환경 변수 복사용 (비밀번호 포함)
+vercel-env.txt
